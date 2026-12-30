@@ -1,0 +1,7 @@
+# Local environment files and credentials
+.env
+.env.*
+.env.txt
+!.env.example
+!.env.*.example
+!.env.*.template
