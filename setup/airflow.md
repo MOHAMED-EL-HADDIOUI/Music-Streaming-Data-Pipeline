@@ -24,7 +24,21 @@ We will setup airflow on docker in a dedicated compute instance. dbt is setup in
   ```
 - Move the service account json file from local to the VM machine in `~/.google/credentials/` directory.  Make sure it is named as `google_credentials.json`  else the dags will fail!
 
-- Set the evironment variables (same as Terraform values)-
+- Configure Airflow secrets before startup. From the repository root on the VM:
+
+  ```bash
+  cp airflow/.env.example airflow/.env
+  ```
+
+  Edit `airflow/.env` and set a unique URL-safe PostgreSQL password, a generated Fernet key, and a unique Airflow administrator password. Generate the Fernet key with:
+
+  ```bash
+  python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+  ```
+
+  Keep `airflow/.env` private and never commit it. Compose now requires these values instead of using an empty Fernet key or default database credentials.
+
+- Set the environment variables (same as Terraform values)-
 
   - GCP Project ID
 
@@ -43,12 +57,12 @@ We will setup airflow on docker in a dedicated compute instance. dbt is setup in
   bash ~/Music-Streaming-Data-Pipeline/scripts/airflow_startup.sh && cd ~/Music-Streaming-Data-Pipeline/airflow
   ```
 
-- Airflow should be available on port `8080` a couple of minutes after the above setup is complete. Login with default username & password as **airflow**.
+- Airflow should be available on port `8080` a couple of minutes after the above setup is complete. Sign in with the administrator username and password configured in `airflow/.env` (the example uses `airflow` as the username).
 
 - Airflow will be running in detached mode. To see the logs from docker run the below command
 
   ```bash
-  docker-compose --follow
+  docker-compose logs --follow
   ```
 
 - To stop airflow
